@@ -1,0 +1,178 @@
+---
+title: "index"
+author: "Bernardo Aguilar Nuñez"
+output: html_document
+date: "2026-05-10"
+format: html
+lang: es
+toc: true
+theme: darkly
+code-fold: true
+code-summary: "Mostrar código"
+---
+
+# Visualizacion de las ventas de los videojuegos y sus generos.
+
+## Tarea 3 - Bernardo Aguilar Nuñez C20151
+
+## Este csv contiene datos sobre ventas de videojuegos en todo el mundo y sus comparaciones entre generos y ventas.
+
+##cargar los paquetes
+
+```{r}
+#| label: cargar_los_paquetes
+#| warning: false
+#| message: false
+#| echo: true
+#| code-fold: true
+
+library(tidyverse)
+library(knitr)
+library(readr)
+library(ggplot2)
+library(dplyr)
+library(plotly)
+library(DT)
+```
+
+## Carga del csv
+
+```{r}
+#| label: carga_del_csv
+#| echo: true
+#| code-fold: true
+
+datos <- read_csv(
+  "vgsales.csv",
+  show_col_types = FALSE
+)
+```
+
+## Creacion_datatable
+
+```{r}
+#| label: Creacion_datatable
+#| echo: true
+#| code-fold: true
+datos |>
+   slice_head(n = 50) |>
+  datatable(
+  options = list(
+    pageLength = 10,
+    language = list(url = '//cdn.datatables.net/plug-ins/1.10.11/i18n/Spanish.json')
+  )
+) 
+```
+
+## Gráfico_1_Dispercion Clasificacion_por_ventas_globales
+
+```{r}
+#| label: grafico_dispersion
+#| echo: true
+#| code-fold: true
+
+grafico1 <-
+  datos |>
+  slice_head(n = 50) |>
+  ggplot(
+    aes(
+    x = NA_Sales,
+    y = Global_Sales,
+    color = Genre,
+    text = paste(
+      "Juego:",
+      Name,
+      "<br>Genero:",
+      Genre,
+      "<br>Ventas E.E.U.U:",
+      NA_Sales,
+      "<br>Ventas Globales:",
+      Global_Sales
+    )
+  )) +
+  geom_point(size = 3, alpha = 0.7) +
+  labs(
+    title = "Relación entre ventas de Estados Unidos y ventas globales",
+    x = "Ventas en Estados Unidos",
+    y = "Ventas globales",
+    color = "Género"
+  ) +
+  theme_dark()
+
+ggplotly(grafico1, tooltip = "text")
+```
+
+## Gráfico_2_Histograma Clasificacion_de_los_primeros_50_juegos_de_la_lista_por_venta_de_genero
+
+```{r}
+#| label: grafico_histograma
+#| echo: true
+#| code-fold: true
+
+grafico2 <-
+  datos |>
+  slice_head(n = 50) |>
+  ggplot(
+    aes(
+      x = Global_Sales,
+      fill = Genre,
+      text = paste(
+        "Genero:", Genre,
+        "<br>Ventas Globales:", Global_Sales
+      )
+    )
+  ) +
+  geom_histogram(
+    bins = 30,
+    color = "black",
+    alpha = 0.8
+  ) +
+  labs(
+    title = "Top 50 juegos y sus ventas globales por género",
+    x = "Ventas globales",
+    y = "Juegos",
+    fill = "Género"
+  ) +
+  theme_dark()
+
+ggplotly(grafico2, tooltip = "text")
+```
+
+## Operacion_con_dplyr Agrupacion_de_videojuegos_por_genero
+
+```{r}
+#| label: operacion_de_datos_dplyr
+#| echo: true
+#| code-fold: true
+
+generos <-
+  datos |>
+  slice_head(n = 50) |>
+  group_by(Genre) |>
+  summarize(
+    cantidad = n()
+  ) |>
+  arrange(desc(cantidad))
+
+generos
+```
+
+## Gráfico_3_Pastel Clasificacion_por_genero
+
+```{r}
+#| label: grafico_pastel
+#| echo: True
+#| code-fold: true
+
+plot_ly(
+  data = generos,
+  labels = ~Genre,
+  values = ~cantidad,
+  type = "pie",
+  textinfo = "label+percent",
+  hoverinfo = "label+value+percent"
+) |>
+  layout(
+    title = "Clasificación de los primeros 50 videojuegos por género"
+  )
+```
